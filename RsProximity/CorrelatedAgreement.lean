@@ -201,7 +201,73 @@ theorem fold_correlated_agreement
     (k : ℕ) (δ : ℝ) (w : F → F) (c c' : F) (hcc : c ≠ c')
     (hc : rsCloseImage L k δ β (foldWord β c w))
     (hc' : rsCloseImage L k δ β (foldWord β c' w)) :
-    rsClose L (2 * k) (2 * δ) w := sorry
+    rsClose L (2 * k) (2 * δ) w := by
+  have _ := hβ
+  have _ := hL
+  rcases hc with ⟨g, hgdeg, hgcard⟩
+  rcases hc' with ⟨g', hg'deg, hg'card⟩
+  have hcc' : c + c' ≠ 0 := by
+    intro h
+    exact hcc (by linear_combination h - CharTwo.add_self_eq_zero c')
+  let p1 : Polynomial F := C (c + c')⁻¹ * (g + g')
+  let p0 : Polynomial F := g + C c * p1
+  let f : Polynomial F := p0.comp (foldQ β) + X * p1.comp (foldQ β)
+  have hp1deg : p1.natDegree < k := by
+    have hsum : (g + g').natDegree < k :=
+      (natDegree_add_le g g').trans_lt (max_lt hgdeg hg'deg)
+    exact (natDegree_C_mul_le (c + c')⁻¹ (g + g')).trans_lt hsum
+  have hp0deg : p0.natDegree < k := by
+    have hmul : (C c * p1).natDegree < k :=
+      (natDegree_C_mul_le c p1).trans_lt hp1deg
+    exact (natDegree_add_le g (C c * p1)).trans_lt (max_lt hgdeg hmul)
+  have hfdeg : f.natDegree < 2 * k := by
+    have h0 : (p0.comp (foldQ β)).natDegree < 2 * k := by
+      rw [natDegree_comp, foldQ_natDegree]
+      omega
+    have h1 : (X * p1.comp (foldQ β)).natDegree < 2 * k := by
+      have hmul := natDegree_mul_le (p := X) (q := p1.comp (foldQ β))
+      rw [natDegree_X, natDegree_comp, foldQ_natDegree] at hmul
+      omega
+    exact (natDegree_add_le _ _).trans_lt (max_lt h0 h1)
+  refine ⟨f, hfdeg, ?_⟩
+  set S : Finset F := L.filter fun x => foldWord β c w x = g.eval (foldMap β x)
+  set S' : Finset F := L.filter fun x => foldWord β c' w x = g'.eval (foldMap β x)
+  have hinter : (1 - 2 * δ) * (L.card : ℝ) ≤ ((S ∩ S').card : ℝ) := by
+    have hcu := Finset.card_union_add_card_inter S S'
+    have hunion : (S ∪ S').card ≤ L.card :=
+      Finset.card_le_card (Finset.union_subset (Finset.filter_subset _ _)
+        (Finset.filter_subset _ _))
+    have hcuR : ((S ∪ S').card : ℝ) + ((S ∩ S').card : ℝ) =
+        (S.card : ℝ) + (S'.card : ℝ) := by
+      exact_mod_cast hcu
+    have hunionR : ((S ∪ S').card : ℝ) ≤ L.card := by
+      exact_mod_cast hunion
+    linarith
+  have hsub : S ∩ S' ⊆ L.filter fun x => w x = f.eval x := by
+    intro x hx
+    rw [Finset.mem_inter, Finset.mem_filter, Finset.mem_filter] at hx
+    rw [Finset.mem_filter]
+    refine ⟨hx.1.1, ?_⟩
+    set b : F := (w x + w (x + β)) / β
+    have hx1 : w x + (x + c) * b = g.eval (foldMap β x) := by
+      simpa [foldWord, b, mul_div_assoc] using hx.1.2
+    have hx2 : w x + (x + c') * b = g'.eval (foldMap β x) := by
+      simpa [foldWord, b, mul_div_assoc] using hx.2.2
+    have hsum : g.eval (foldMap β x) + g'.eval (foldMap β x) = (c + c') * b := by
+      rw [← hx1, ← hx2]
+      linear_combination CharTwo.add_self_eq_zero (w x) + CharTwo.add_self_eq_zero (x * b)
+    have hp1eval : p1.eval (foldMap β x) = b := by
+      simp only [p1, eval_mul, eval_C, eval_add]
+      rw [hsum, inv_mul_cancel_left₀ hcc']
+    have hp0eval : p0.eval (foldMap β x) = w x + x * b := by
+      simp only [p0, eval_add, eval_mul, eval_C, hp1eval]
+      rw [← hx1]
+      linear_combination CharTwo.add_self_eq_zero (c * b)
+    have hfeval : f.eval x = w x := by
+      simp only [f, eval_add, eval_mul, eval_X, eval_comp, foldQ_eval, hp0eval, hp1eval]
+      linear_combination CharTwo.add_self_eq_zero (x * b)
+    exact hfeval.symm
+  exact le_trans hinter (Nat.cast_le.mpr (Finset.card_le_card hsub))
 
 /-- If w is not within 2δ of the code RS[L, 2k], at most one challenge brings
 the fold within δ. For a uniform challenge in a finite field this bounds the
