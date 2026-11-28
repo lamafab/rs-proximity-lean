@@ -1,14 +1,24 @@
 # RS Proximity Research
 
-A personal study of Reed–Solomon codes, list decoding, proximity gaps, and correlated agreement, with an eye toward their role in FRI-based proof systems. The repository contains exploratory Lean 4/Mathlib formalizations, reference papers, and visual notes.
+A personal study of Reed–Solomon codes, list decoding, proximity gaps, and correlated agreement, with a focus toward their role in FRI-based proof systems. The repository contains Lean 4/Mathlib formalizations, reference papers, and visual notes.
 
 This study is based on [*Proximity Gaps for Reed–Solomon Codes*](assets/Proximity-Gaps-for-RS-Codes.pdf) by Ben-Sasson et al., [*On Reed–Solomon Proximity Gaps Conjectures*](assets/On-RS-Proximity-Gaps-Conjectures.pdf) by Crites and Stewart, and [*Affine Combiners for Reed–Solomon Proximity Gaps*](assets/Affine-Combiners-for-RS-Proximity-Gaps.pdf) by Chiesa et al., all included in `assets/`.
 
-> **Very much a work in progress.** The mathematics, Lean development, and charts are incomplete and subject to change; some theorems are currently stated with `sorry`.
+All main literature theorems in the library are formally proved in Lean 4/Mathlib, and only the open capacity-regime conjectures in `RsProximity/ResearchDirection.lean` are stated with `sorry`.
 
 ## Theorems
 
-The theorem index, proof status, and open research statements are maintained in [THEOREMS.md](THEOREMS.md).
+The modules of the main literature theorems:
+
+- `RsProximity.Fold`: Characteristic-2 folding and canonical polynomial decomposition.
+- `RsProximity.CorrelatedAgreement`: Line correlated agreement framework and the FRI fold kernel.
+- `RsProximity.ListDecoding`: Unique decoding, Johnson-radius list decoding, and the capacity obstruction.
+- `RsProximity.BCIKS.UniqueDecodingCA`: Line correlated agreement up to the unique decoding radius.
+- `RsProximity.BCIKS.JohnsonCA`: Line correlated agreement up to the Johnson radius.
+- `RsProximity.CritesStewartReduction`: Reduction from line correlated agreement to list decodability.
+- `RsProximity.AffineCombiners`: Affine and scalar mutual correlated agreement bounds and separations.
+
+See [THEOREMS.md](THEOREMS.md) for full statements, publicly importable proof-engine theorems (`RsProximity.BCIKS.*`, `RsProximity.AffineMCA.*`), and the open conjectures (`RsProximity.ResearchDirection`).
 
 ## Infographs
 
