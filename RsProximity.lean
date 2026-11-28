@@ -2,6 +2,9 @@
 import RsProximity.Fold
 import RsProximity.Distance
 import RsProximity.CorrelatedAgreement
+import RsProximity.AffineMCA.Interpolation
+import RsProximity.AffineMCA.CurveField
+import RsProximity.AffineMCA.CurveCount
 import RsProximity.AffineCombiners
 import RsProximity.ListDecoding
 import RsProximity.BCIKS.PolishchukSpielman
